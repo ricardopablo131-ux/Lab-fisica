@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<title>Corrida Experimental | Laboratório Virtual de Física</title>
+<style>
+:root{--navy:#10243a;--blue:#246b9b;--cyan:#42b8c6;--bg:#edf3f8;--ink:#1b3042;--muted:#718397;--line:#dce6ee;--green:#167653}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 12% 0%,#f8fbfd 0,#edf3f8 42%,#e8f0f6 100%);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:linear-gradient(110deg,#0d2035,#173d5b);color:white;padding:15px max(16px,calc((100% - 1160px)/2));display:flex;align-items:center;gap:12px;box-shadow:0 5px 20px #10243a20}
+.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#53d0d0,#2876b5);display:grid;place-items:center;font-size:23px;box-shadow:0 5px 14px #0002}
+header strong{display:block;font-size:16px;letter-spacing:.01em}header small{color:#c5d8e6}
+main{max-width:1160px;margin:25px auto;padding:0 18px}
+.intro{padding:0 2px 17px;margin-bottom:15px}
+.kicker{font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--blue)}
+h1{font-size:clamp(25px,4vw,34px);line-height:1.12;color:var(--navy);margin:5px 0 0;letter-spacing:-.035em}
+.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,.75fr);gap:17px;align-items:start}
+.panel{background:#fff;border:1px solid #dce6ee;border-radius:18px;overflow:hidden;box-shadow:0 10px 28px #183c5710}
+.panelhead{padding:16px 19px;border-bottom:1px solid #edf1f5;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.panelhead h2{margin:0;color:var(--navy);font-size:16px;letter-spacing:-.01em}
+.panelbody{padding:17px}
+.status{font-size:11px;font-weight:750;border-radius:30px;padding:6px 10px;background:#edf3f7;color:#456175;white-space:nowrap}
+canvas{display:block;width:100%;height:auto;border:1px solid #e5edf3;border-radius:13px;background:#fbfdff}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin:11px 2px 0;color:var(--muted);font-size:11px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.field{margin:14px 0 17px}
+.field label{display:block;font-size:12px;font-weight:750;margin-bottom:7px;color:#344e63}
+input,select{width:100%;padding:11px 12px;border:1px solid #d3dfe8;border-radius:10px;background:#fbfdff;color:var(--ink);font:inherit}
+input:focus,select:focus{outline:3px solid #d9edf5;border-color:var(--blue)}
+.hint{font-size:11px;color:var(--muted);margin-top:6px}
+button{border:0;border-radius:10px;padding:11px 13px;font:700 13px system-ui;cursor:pointer;transition:transform .15s,filter .15s,box-shadow .15s}
+button:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.04);box-shadow:0 5px 12px #10243a18}
+.primary{background:linear-gradient(135deg,#2679ad,#1d5d91);color:white;flex:1}
+.secondary{background:#eaf1f6;color:#294a63}.danger{background:#fff0ef;color:#a34040}
+button:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.timerbox{background:linear-gradient(120deg,#102c46,#194b69);color:white;border-radius:14px;padding:15px 16px;margin-top:17px;box-shadow:0 8px 18px #102c4620}
+.timerbox small{display:block;color:#c3d9e8;font-size:11px;letter-spacing:.02em}
+.timerbox strong{display:block;font-size:32px;line-height:1.2;margin-top:3px;font-variant-numeric:tabular-nums;letter-spacing:.025em}
+.results{margin-top:19px}
+.results h3{font-size:14px;margin:0 0 9px;color:var(--navy)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:10px 8px;text-align:left;border-bottom:1px solid #edf1f5}
+th{color:#8292a1;font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+td:last-child{font-size:16px;font-weight:850;color:var(--green)}
+.place{font-weight:850;color:var(--blue)}
+.empty{color:var(--muted);font-size:12px;padding:13px 0;line-height:1.5}
+.footnote,footer{display:none}
+@media(max-width:760px){main{margin:17px auto;padding:0 12px}.layout{grid-template-columns:1fr;gap:13px}.intro{padding-bottom:13px}.panelhead{padding:14px 15px}.panelbody{padding:13px}.timerbox strong{font-size:29px}}
+</style>
+</head>
+<body>
+<header><div class="logo">⚛</div><div><strong>Laboratório Virtual de Física</strong><small>Corrida experimental · Cinemática</small></div></header>
+<main>
+<section class="intro"><div class="kicker">Experimento 01 · Cinemática</div><h1>Corrida experimental</h1></section>
+<div class="layout">
+<section class="panel">
+ <div class="panelhead"><h2>Pista experimental</h2><span class="status" id="raceStatus">Pronta para largada</span></div>
+ <div class="panelbody">
+  <canvas id="track" width="900" height="510" aria-label="Pista com seis raias de corrida"></canvas>
+  <div class="legend"><span><i class="dot" style="background:#287fbd"></i>Azul</span><span><i class="dot" style="background:#df665e"></i>Vermelho</span><span><i class="dot" style="background:#2b9b76"></i>Verde</span><span><i class="dot" style="background:#e2a13d"></i>Amarelo</span><span><i class="dot" style="background:#8a70bc"></i>Roxo</span><span><i class="dot" style="background:#d46da6"></i>Rosa</span></div>
+ </div>
+</section>
+<aside class="panel">
+ <div class="panelhead"><h2>Configuração</h2></div>
+ <div class="panelbody">
+  <div class="field"><label for="distance">Distância da corrida</label><input id="distance" type="number" min="5" max="500" step="5" value="40"><div class="hint">Metros · escolha entre 5 e 500 m.</div></div>
+  <div class="field"><label for="count">Número de participantes</label><select id="count"><option value="2">2 participantes</option><option value="3" selected>3 participantes</option><option value="4">4 participantes</option><option value="5">5 participantes</option><option value="6">6 participantes</option></select></div>
+  <div class="actions"><button class="primary" id="start">▶ Iniciar corrida</button><button class="secondary" id="pause" disabled>Ⅱ Pausar</button><button class="danger" id="reset">↺ Reiniciar</button></div>
+  <div class="timerbox"><small>Tempo decorrido da corrida</small><strong id="masterTime">00:00.00</strong></div>
+  <div class="results"><h3>Chegadas e tempos registrados</h3><div id="resultArea" class="empty">Os resultados aparecerão conforme cada participante cruzar a linha de chegada.</div></div>
+ </div>
+</aside>
+</div>
+</main>
+<footer>Modelo didático: movimento retilíneo com velocidade variável e largada simultânea. A velocidade muda gradualmente, com acelerações e desacelerações independentes. Um novo perfil aleatório é criado a cada largada; os parâmetros permanecem ocultos e os tempos são medidos durante a simulação.</footer>
+<script>
+const canvas=document.getElementById('track'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+const colors=['#287fbd','#df665e','#2b9b76','#e2a13d','#8a70bc','#d46da6'];
+const names=['Azul','Vermelho','Verde','Amarelo','Roxo','Rosa'];
+let racers=[],distance=40,count=3,state='ready',elapsed=0,lastStamp=0,raf=null,finishOrder=0;
+const startX=92,finishX=820,topY=80,laneH=65;
+function fmt(t){let m=Math.floor(t/60),s=t-m*60;return String(m).padStart(2,'0')+':'+s.toFixed(2).padStart(5,'0')}
+// Cada largada recebe um perfil aleatório e independente para cada participante.
+// Os pontos do perfil representam mudanças graduais de velocidade (aceleração positiva ou negativa).
+function makeProfile(){
+ const profile=[{t:0,v:1.5+Math.random()*2.2}];
+ let t=0;
+ while(t<150){
+   t+=1.6+Math.random()*2.4;
+   profile.push({t,v:1.0+Math.random()*3.8});
+ }
+ return profile;
+}
+function makeRacers(n){racers=Array.from({length:n},(_,i)=>({id:i,name:names[i],color:colors[i],profile:makeProfile(),distanceTravelled:0,x:0,time:null,place:null}));}
+function instantSpeed(r,t){
+ const p=r.profile;
+ let i=0;
+ while(i<p.length-2 && p[i+1].t<t)i++;
+ const a=p[i],b=p[i+1],f=Math.max(0,Math.min(1,(t-a.t)/(b.t-a.t)));
+ return a.v+(b.v-a.v)*f;
+}
+function draw(){
+ const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#fbfdff';ctx.fillRect(0,0,w,h);
+ ctx.fillStyle='#e9f1f6';ctx.fillRect(30,topY-25,840,laneH*6+35);
+ for(let i=0;i<6;i++){let y=topY+i*laneH;ctx.fillStyle=i%2?'#f8fbfd':'#f2f7fa';ctx.fillRect(40,y,820,laneH-3);ctx.strokeStyle='#d5e1e9';ctx.setLineDash([8,7]);ctx.beginPath();ctx.moveTo(40,y+laneH-3);ctx.lineTo(860,y+laneH-3);ctx.stroke();ctx.setLineDash([]);}
+ // start and finish lines
+ ctx.fillStyle='#415d72';ctx.fillRect(startX-3,topY-15,6,laneH*6+8);
+ ctx.fillStyle='#d55c56';ctx.fillRect(finishX-4,topY-15,8,laneH*6+8);
+ // checkered finish flag
+ for(let r=0;r<4;r++)for(let c=0;c<4;c++){ctx.fillStyle=(r+c)%2?'#fff':'#263b4c';ctx.fillRect(finishX+5+c*9,topY-30+r*8,9,8)}
+ ctx.fillStyle='#38566d';ctx.font='bold 14px system-ui';ctx.fillText('LARGADA',startX-34,topY-38);ctx.fillText('CHEGADA',finishX-38,topY-43);
+ // distance scale
+ ctx.strokeStyle='#8aa1b2';ctx.fillStyle='#61788a';ctx.font='12px system-ui';ctx.textAlign='center';
+ for(let i=0;i<=4;i++){let x=startX+(finishX-startX)*i/4;ctx.beginPath();ctx.moveTo(x,topY+laneH*6+3);ctx.lineTo(x,topY+laneH*6+10);ctx.stroke();ctx.fillText((distance*i/4).toFixed(0)+' m',x,topY+laneH*6+27)}
+ ctx.textAlign='left';
+ racers.forEach((r,i)=>{let y=topY+i*laneH+30;ctx.fillStyle='#456176';ctx.font='bold 13px system-ui';ctx.fillText(String(i+1),53,y+5);
+   let px=startX+(finishX-startX)*r.x;
+   // cart body
+   ctx.fillStyle=r.color;ctx.beginPath();ctx.roundRect(px-19,y-13,39,19,6);ctx.fill();
+   ctx.fillStyle='#dceaf2';ctx.beginPath();ctx.arc(px-9,y-15,6,Math.PI,0);ctx.fill();
+   ctx.fillStyle='#344c5d';ctx.beginPath();ctx.arc(px-10,y+8,4,0,Math.PI*2);ctx.arc(px+10,y+8,4,0,Math.PI*2);ctx.fill();
+   if(r.time!==null){const tx=Math.min(px+27,finishX+18);ctx.font='bold 16px system-ui';const label='✓ '+fmt(r.time);const tw=ctx.measureText(label).width;ctx.fillStyle='#e5f4ed';ctx.beginPath();ctx.roundRect(tx-7,y-13,tw+14,27,9);ctx.fill();ctx.fillStyle='#126b4c';ctx.fillText(label,tx,y+6)}
+ });
+}
+function renderResults(){
+ if(!racers.some(r=>r.time!==null)){$('resultArea').className='empty';$('resultArea').textContent='Aguardando a largada…';return}
+ let sorted=racers.filter(r=>r.time!==null).sort((a,b)=>a.place-b.place);
+ $('resultArea').className='';$('resultArea').innerHTML='<table><thead><tr><th>Chegada</th><th>Participante</th><th>Tempo</th></tr></thead><tbody>'+sorted.map(r=>`<tr><td class="place">${r.place}º</td><td><span style="color:${r.color}">●</span> ${r.name}</td><td>${fmt(r.time)} s</td></tr>`).join('')+'</tbody></table>'+ (sorted.length<racers.length?`<div class="hint">${racers.length-sorted.length} participante(s) ainda na pista.</div>`:'<div class="hint">Todos os participantes concluíram a corrida.</div>');
+}
+function resetRace(){cancelAnimationFrame(raf);state='ready';elapsed=0;finishOrder=0;distance=Number($('distance').value)||40;count=Number($('count').value);makeRacers(count);$('masterTime').textContent=fmt(0);$('raceStatus').textContent='Pronta para largada';$('start').disabled=false;$('pause').disabled=true;$('pause').textContent='Ⅱ Pausar';renderResults();draw();}
+function tick(stamp){if(state!=='running')return;if(!lastStamp)lastStamp=stamp;let dt=(stamp-lastStamp)/1000;lastStamp=stamp;const startElapsed=elapsed;
+ racers.forEach(r=>{if(r.time===null){const v=instantSpeed(r,startElapsed+dt/2);const step=v*dt;const remaining=distance-r.distanceTravelled;if(step>=remaining){const fraction=step>0?remaining/step:1;r.distanceTravelled=distance;r.x=1;r.time=startElapsed+dt*fraction;finishOrder++;r.place=finishOrder;}else{r.distanceTravelled+=step;r.x=r.distanceTravelled/distance;}}});elapsed+=dt;
+ $('masterTime').textContent=fmt(elapsed);draw();renderResults();
+ if(racers.every(r=>r.time!==null)){state='finished';$('raceStatus').textContent='Corrida concluída';$('start').disabled=true;$('pause').disabled=true;return}
+ raf=requestAnimationFrame(tick);
+}
+$('start').addEventListener('click',()=>{if(state==='finished')return;if(state==='ready'){distance=Number($('distance').value);count=Number($('count').value);makeRacers(count);elapsed=0;finishOrder=0;}state='running';lastStamp=0;$('raceStatus').textContent='Corrida em andamento';$('start').disabled=true;$('pause').disabled=false;raf=requestAnimationFrame(tick);});
+$('pause').addEventListener('click',()=>{if(state==='running'){state='paused';cancelAnimationFrame(raf);$('pause').textContent='▶ Continuar';$('raceStatus').textContent='Corrida pausada';}else if(state==='paused'){state='running';lastStamp=0;$('pause').textContent='Ⅱ Pausar';$('raceStatus').textContent='Corrida em andamento';raf=requestAnimationFrame(tick);}});
+$('reset').addEventListener('click',resetRace);
+$('count').addEventListener('change',resetRace);
+$('distance').addEventListener('change',()=>{let v=Number($('distance').value);if(!Number.isFinite(v)||v<5||v>500){$('distance').value=40;alert('Escolha uma distância entre 5 e 500 metros.');}resetRace();});
+resetRace();
+</script>
+</body></html>
