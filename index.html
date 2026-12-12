@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Física Virtual | Laboratório de Termodinâmica</title>
+<style>
+:root{--bg:#eef3f8;--panel:#fff;--ink:#182536;--muted:#607086;--blue:#1769aa;--cyan:#19a6b5;--line:#dce5ee;--orange:#e77b36}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:#10283f;color:#fff;padding:18px clamp(16px,4vw,42px);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-weight:800;letter-spacing:.04em}.brand span{color:#69d3dc}.tag{font-size:12px;color:#b9d2e5;border:1px solid #456178;padding:5px 9px;border-radius:20px}
+main{max-width:1180px;margin:22px auto;padding:0 16px 36px}.intro{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:17px}.intro h1{font-size:clamp(23px,4vw,32px);margin:0 0 4px}.intro p{color:var(--muted);margin:0}.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(290px,.85fr);gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;box-shadow:0 5px 20px #18344d0a;overflow:hidden}.panelhead{padding:14px 17px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.panelhead h2{font-size:16px;margin:0}.sub{font-size:12px;color:var(--muted)}.scene{padding:14px;background:linear-gradient(#f9fcff,#edf4f9)}canvas{display:block;width:100%;height:290px;border-radius:10px;background:#f8fbfe;border:1px solid #dce8f1}.legend{display:flex;gap:15px;flex-wrap:wrap;padding:9px 3px 0;color:var(--muted);font-size:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:#2686c7}.dot.hot{background:#ee8a45}.controls{padding:15px 17px}.field{margin-bottom:16px}.fieldtop{display:flex;justify-content:space-between;gap:12px;margin-bottom:6px;font-weight:650}.value{color:var(--blue);font-variant-numeric:tabular-nums}.help{font-size:12px;color:var(--muted);margin-top:4px}select,input[type=range]{width:100%}select{padding:10px;border:1px solid #cbd8e4;border-radius:9px;background:white;color:var(--ink);font:inherit}input[type=range]{accent-color:var(--blue)}.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:white;font-weight:700;cursor:pointer}.btn.secondary{background:#e8f0f7;color:#24445f}.btn:focus,select:focus,input:focus{outline:2px solid #78b9e8;outline-offset:2px}.results{padding:14px 17px;display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.metric{padding:11px;background:#f4f8fb;border:1px solid #e2ebf2;border-radius:10px}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{font-size:19px;font-variant-numeric:tabular-nums}.metric em{font-style:normal;font-size:11px;color:var(--muted);margin-left:3px}.equations{padding:13px 17px;border-top:1px solid var(--line);color:#40546a;font-size:13px}.equations b{color:#203c56}.bottom{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.chartwrap{padding:10px 15px 15px}#pv{width:100%;height:210px;display:block}.note{padding:12px 14px;background:#fff8ed;border:1px solid #f4dfc4;border-radius:10px;color:#72502d;font-size:13px;margin-top:12px}.footer{text-align:center;color:#7b8998;font-size:11px;margin:18px 0 0}
+@media(max-width:800px){.grid,.bottom{grid-template-columns:1fr}.intro{align-items:start;flex-direction:column}canvas{height:250px}}@media(max-width:420px){.results{grid-template-columns:1fr 1fr}.metric strong{font-size:16px}}
+</style></head>
+<body>
+<header><div class="brand">FÍSICA <span>VIRTUAL</span> · LABORATÓRIO</div><div class="tag">SIMULAÇÃO 01 · TERMODINÂMICA</div></header>
+<main>
+<div class="intro"><div><h1>Transformações de um gás ideal</h1><p>Investigue como pressão, volume, temperatura, calor e trabalho se relacionam.</p></div><div class="tag" style="color:#1769aa;border-color:#b9d8ed">Modelo científico 2D</div></div>
+<div class="grid">
+<section class="panel">
+<div class="panelhead"><h2>01 · Câmara térmica e pistão</h2><span class="sub" id="status">Equilíbrio inicial</span></div>
+<div class="scene"><canvas id="scene" aria-label="Animação de partículas de um gás em um cilindro com pistão"></canvas><div class="legend"><span><i class="dot"></i>Partículas do gás</span><span><i class="dot hot"></i>Maior energia cinética</span><span>⇧ Movimento do pistão</span></div></div>
+<div class="controls">
+<div class="field"><div class="fieldtop"><label for="process">Transformação termodinâmica</label></div><select id="process"><option value="isochoric">Isocórica (volume constante)</option><option value="isobaric">Isobárica (pressão constante)</option><option value="isothermal">Isotérmica (temperatura constante)</option><option value="adiabatic">Adiabática (sem troca de calor)</option></select><div class="help" id="processHelp">O volume permanece constante; a pressão varia com a temperatura.</div></div>
+<div class="field" id="tempField"><div class="fieldtop"><label for="temp">Temperatura final</label><span class="value" id="tempVal">450 K</span></div><input id="temp" type="range" min="150" max="600" value="450" step="5"><div class="help">Temperatura inicial: 300 K</div></div>
+<div class="field" id="volField" hidden><div class="fieldtop"><label for="vol">Volume final relativo</label><span class="value" id="volVal">1,80 × V₀</span></div><input id="vol" type="range" min=".5" max="2.5" value="1.8" step=".05"><div class="help">A temperatura permanece em 300 K.</div></div>
+<div class="field"><div class="fieldtop"><label for="moles">Quantidade de matéria</label><span class="value" id="molesVal">0,100 mol</span></div><input id="moles" type="range" min=".05" max=".25" value=".1" step=".005"></div>
+<div class="btnrow"><button class="btn" id="apply">Aplicar transformação</button><button class="btn secondary" id="reset">Reiniciar</button></div>
+</div></section>
+<aside class="panel">
+<div class="panelhead"><h2>02 · Resultados quantitativos</h2><span class="sub">Estado final</span></div>
+<div class="results">
+<div class="metric"><small>Temperatura (T)</small><strong id="rT">450</strong><em>K</em></div>
+<div class="metric"><small>Pressão (P)</small><strong id="rP">37,4</strong><em>kPa</em></div>
+<div class="metric"><small>Volume (V)</small><strong id="rV">10,0</strong><em>L</em></div>
+<div class="metric"><small>Energia interna (ΔU)</small><strong id="rU">187</strong><em>J</em></div>
+<div class="metric"><small>Trabalho pelo gás (W)</small><strong id="rW">125</strong><em>J</em></div>
+<div class="metric"><small>Calor recebido (Q)</small><strong id="rQ">312</strong><em>J</em></div>
+</div>
+<div class="equations"><b>Equação de estado</b><br>PV = nRT<br><br><b>Primeira Lei da Termodinâmica</b><br>ΔU = Q − W &nbsp; (W: trabalho realizado pelo gás)<br><br><b>Modelo energético</b><br>Gás ideal monoatômico: Cᵥ = 3R/2 e γ = 5/3.</div>
+<div class="controls"><div class="fieldtop">Condições iniciais</div><div class="sub">T₀ = 300 K · V₀ = 10,0 L · n conforme controle</div><div class="note" id="interpretation">Ao aquecer o gás em uma transformação isocórica, a pressão aumenta. Como o volume não varia, o gás não realiza trabalho de expansão.</div></div>
+</aside></div>
+<div class="bottom">
+<section class="panel"><div class="panelhead"><h2>03 · Diagrama pressão × volume</h2><span class="sub">Trajetória do processo</span></div><div class="chartwrap"><canvas id="pv"></canvas></div></section>
+<section class="panel"><div class="panelhead"><h2>04 · Balanço energético</h2><span class="sub">Convenção: W pelo gás</span></div><div class="chartwrap" id="energy" style="font-size:13px;color:#40546a;line-height:1.8"></div></section>
+</div>
+<p class="footer">Física Virtual · Protótipo didático. Modelo de gás ideal monoatômico; R = 8,314 J·mol⁻¹·K⁻¹. Valores arredondados para exibição.</p>
+</main>
+<script>
+(()=> {
+const R=8.314,T0=300,V0=.010,Cv=1.5*R,gamma=5/3;
+const $=id=>document.getElementById(id);
+let state={T:450,V:V0,n:.1,P:0,U:0,W:0,Q:0};
+const fmt=(x,d=1)=>Number(x).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+function calculate(){
+ const mode=$('process').value,n=+$('moles').value,Tf=+$('temp').value,ratio=+$('vol').value;
+ let T,V,W,Q,dU;
+ if(mode==='isochoric'){T=Tf;V=V0;dU=n*Cv*(T-T0);W=0;Q=dU}
+ else if(mode==='isobaric'){T=Tf;V=V0*T/T0;W=n*R*(T-T0);dU=n*Cv*(T-T0);Q=dU+W}
+ else if(mode==='isothermal'){T=T0;V=V0*ratio;W=n*R*T*Math.log(V/V0);dU=0;Q=W}
+ else {T=Tf;V=V0*Math.pow(T0/T,1/(gamma-1));dU=n*Cv*(T-T0);W=-dU;Q=0}
+ const P=n*R*T/V;
+ state={T,V,n,P,U:dU,W,Q,mode};
+ $('rT').textContent=fmt(T,0);$('rP').textContent=fmt(P/1000,2);$('rV').textContent=fmt(V*1000,2);$('rU').textContent=fmt(dU,1);$('rW').textContent=fmt(W,1);$('rQ').textContent=fmt(Q,1);
+ $('status').textContent=mode==='isochoric'?'Volume constante':mode==='isobaric'?'Pressão constante':mode==='isothermal'?'Temperatura constante':'Sem troca de calor';
+ $('energy').innerHTML=`<div><b>ΔU</b> = ${fmt(dU,1)} J — variação da energia interna</div><div><b>Q</b> = ${fmt(Q,1)} J — calor recebido pelo sistema</div><div><b>W</b> = ${fmt(W,1)} J — trabalho realizado pelo gás</div><hr style="border:0;border-top:1px solid #e1e8ef"><div><b>Verificação:</b> Q − W = ${fmt(Q-W,1)} J</div><div>ΔU = ${fmt(dU,1)} J</div>`;
+ const texts={
+ isochoric:'O volume permanece constante. O calor recebido altera a energia interna e, consequentemente, a temperatura e a pressão. Não há trabalho de expansão.',
+ isobaric:'A pressão permanece constante. Ao aquecer, o gás se expande e realiza trabalho sobre o ambiente; o calor recebido aumenta a energia interna e realiza expansão.',
+ isothermal:'A temperatura permanece constante. Para gás ideal, ΔU = 0: o calor recebido é convertido integralmente em trabalho realizado pelo gás (na expansão).',
+ adiabatic:'Não há troca de calor com o ambiente (Q = 0). O trabalho realizado pelo gás reduz sua energia interna e sua temperatura; na compressão, ocorre o inverso.'
+ };
+ $('interpretation').textContent=texts[mode];
+ drawPV();drawScene();
+}
+function resizeCanvas(c){const dpr=Math.min(devicePixelRatio||1,2),r=c.getBoundingClientRect();c.width=Math.max(1,Math.round(r.width*dpr));c.height=Math.max(1,Math.round(r.height*dpr));const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x,w:r.width,h:r.height}}
+function drawPV(){const c=$('pv'),{x,w,h}=resizeCanvas(c);x.clearRect(0,0,w,h);const L=43,Rt=w-12,T=12,B=h-30;
+ x.strokeStyle='#b8c8d7';x.lineWidth=1;x.beginPath();x.moveTo(L,T);x.lineTo(L,B);x.lineTo(Rt,B);x.stroke();
+ x.fillStyle='#5d7185';x.font='11px system-ui';x.fillText('P (kPa)',5,12);x.fillText('V (L)',Rt-27,h-6);
+ const pts=[];for(let i=0;i<=40;i++){let f=i/40,Tt,Vt;if(state.mode==='isochoric'){Tt=T0+(state.T-T0)*f;Vt=V0}else if(state.mode==='isobaric'){Tt=T0+(state.T-T0)*f;Vt=V0*Tt/T0}else if(state.mode==='isothermal'){Tt=T0;Vt=V0*Math.pow(state.V/V0,f)}else{Tt=T0+(state.T-T0)*f;Vt=V0*Math.pow(T0/Tt,1/(gamma-1))}let pp=state.n*R*Tt/Vt;pts.push([Vt*1000,pp/1000])}
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),xmin=Math.min(...xs)*.85,xmax=Math.max(...xs)*1.15,ymin=Math.min(...ys)*.85,ymax=Math.max(...ys)*1.15;
+ const X=v=>L+(v-xmin)/(xmax-xmin||1)*(Rt-L),Y=v=>B-(v-ymin)/(ymax-ymin||1)*(B-T);
+ x.strokeStyle='#1769aa';x.lineWidth=2.5;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1])));x.stroke();
+ x.fillStyle='#e77b36';x.beginPath();x.arc(X(state.V*1000),Y(state.P/1000),4.5,0,Math.PI*2);x.fill();
+ x.fillStyle='#5d7185';x.fillText(fmt(xmin,1),L,B+15);x.fillText(fmt(xmax,1),Rt-32,B+15);x.fillText(fmt(ymax,1),5,T+5);x.fillText(fmt(ymin,1),5,B);
+}
+let particles=Array.from({length:38},()=>({x:Math.random(),y:Math.random(),vx:Math.random()-.5,vy:Math.random()-.5}));
+function drawScene(){const c=$('scene'),{x,w,h}=resizeCanvas(c);x.clearRect(0,0,w,h);const left=w*.17,right=w*.83,base=h*.82,top=h*.13;
+ const ratio=Math.max(.55,Math.min(1.55,state.V/V0)),gasH=Math.min(h*.64,h*.48*ratio),piston=base-gasH;
+ // cylinder
+ x.fillStyle='#e5f0f7';x.fillRect(left,piston+9,right-left,base-piston-9);x.strokeStyle='#526c82';x.lineWidth=4;x.beginPath();x.moveTo(left,top);x.lineTo(left,base);x.lineTo(right,base);x.lineTo(right,top);x.stroke();
+ x.fillStyle='#8b9baa';x.fillRect(left-9,piston-9,right-left+18,17);x.fillStyle='#566d80';x.fillRect(w*.47,piston-31,w*.06,22);
+ // particles, speed depends on temperature
+ const speed=Math.sqrt(state.T/T0);
+ particles.forEach(p=>{p.x+=p.vx*.004*speed;p.y+=p.vy*.004*speed;if(p.x<.04||p.x>.96)p.vx*=-1;if(p.y<.04||p.y>.96)p.vy*=-1;
+ const px=left+14+p.x*(right-left-28),py=piston+20+p.y*(base-piston-35);
+ x.beginPath();x.fillStyle=state.T>380?'#e77b36':'#2686c7';x.arc(px,py,3.1,0,Math.PI*2);x.fill()});
+ x.fillStyle='#29465f';x.font='12px system-ui';x.fillText('Pistão móvel',right+12,Math.max(18,piston));x.fillText(`Gás · ${fmt(state.T,0)} K`,left,base+22);
+ // heat arrows
+ x.strokeStyle=state.Q>=0?'#e77b36':'#2686c7';x.lineWidth=2;x.beginPath();let hx=left-25,hy=(piston+base)/2;x.moveTo(hx,hy+20);x.lineTo(hx,hy-20);x.moveTo(hx-5,hy-14);x.lineTo(hx,hy-20);x.lineTo(hx+5,hy-14);x.stroke();
+ x.fillStyle='#607086';x.font='11px system-ui';x.fillText(state.Q>=0?'Q → sistema':'Q → ambiente',8,hy-29);
+}
+function updateControls(){let mode=$('process').value;$('tempField').hidden=mode==='isothermal';$('volField').hidden=mode!=='isothermal';
+ const help={isochoric:'O volume permanece constante; a pressão varia com a temperatura.',isobaric:'A pressão permanece constante; o volume varia proporcionalmente à temperatura.',isothermal:'A temperatura permanece constante; ajuste o volume para observar a pressão.',adiabatic:'Não há troca de calor; a temperatura e o volume variam conforme PVᵞ = constante.'};$('processHelp').textContent=help[mode];calculate()}
+$('process').addEventListener('change',updateControls);
+$('temp').addEventListener('input',()=>{$('tempVal').textContent=fmt(+$('temp').value,0)+' K';calculate()});
+$('vol').addEventListener('input',()=>{$('volVal').textContent=fmt(+$('vol').value,2)+' × V₀';calculate()});
+$('moles').addEventListener('input',()=>{$('molesVal').textContent=fmt(+$('moles').value,3)+' mol';calculate()});
+$('apply').addEventListener('click',()=>{calculate();$('status').textContent='Transformação aplicada';});
+$('reset').addEventListener('click',()=>{$('process').value='isochoric';$('temp').value=300;$('tempVal').textContent='300 K';$('vol').value=1;$('volVal').textContent='1,00 × V₀';$('moles').value=.1;$('molesVal').textContent='0,100 mol';updateControls()});
+window.addEventListener('resize',()=>{drawPV();drawScene()});
+calculate();setInterval(drawScene,45);
+})();
+</script></body></html>
